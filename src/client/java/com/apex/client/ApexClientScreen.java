@@ -1,6 +1,7 @@
 package com.apex.client;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -245,7 +246,7 @@ public final class ApexClientScreen extends Screen {
                 : "CONNECT TO YOUR OWN LOCAL SERVER TO UNLOCK MODULES";
         graphics.drawString(this.font, Component.literal(trimToWidth(status, contentWidth - 18)),
                 contentX + 13, y, 0xFF9AA9BC);
-        String version = "APEX CLIENT 0.3.0-ALPHA";
+        String version = "APEX CLIENT 0.3.1-ALPHA";
         graphics.drawString(this.font, Component.literal(version),
                 panelX + panelWidth - Math.max(15, (panelWidth - contentWidth) / 2) - this.font.width(version),
                 y, 0xFF64748A);
@@ -360,8 +361,13 @@ public final class ApexClientScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        // Minecraft 1.21.11 passes a MouseButtonEvent rather than the legacy
+        // (mouseX, mouseY, button) tuple.
+        if (event.button() != 0) return super.mouseClicked(event, doubleClick);
+
+        double mouseX = event.x();
+        double mouseY = event.y();
         for (int i = hitTargets.size() - 1; i >= 0; i--) {
             HitTarget target = hitTargets.get(i);
             if (inside(mouseX, mouseY, target.x(), target.y(), target.width(), target.height())) {
@@ -375,7 +381,7 @@ public final class ApexClientScreen extends Screen {
                 return true;
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
