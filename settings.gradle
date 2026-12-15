@@ -1,1 +1,9 @@
-rootProject.name = 'COPE'
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'Apex-Client'

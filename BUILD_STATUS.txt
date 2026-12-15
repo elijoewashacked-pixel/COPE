@@ -1,0 +1,17 @@
+Apex Client 0.3.0-alpha
+
+GUI upgrade:
+- Custom dark visual-client-style menu.
+- Rounded cards and panel corners.
+- Continuously shifting accent color.
+- Smooth hover interpolation and hover color shift.
+- Click press animation.
+- Active toggle switches and localhost lock badge.
+- Existing gameplay module and synthetic APEX AC test callbacks preserved.
+
+Verification:
+- Changed GUI source passed a Java 21 syntax/type smoke compile against temporary API-shape stubs (not real Minecraft/Fabric dependencies).
+- Full Gradle/Fabric build not run; Gradle unavailable here.
+- In-game rendering not verified.
+
+Use GitHub Actions to build `apex-0.3.0-alpha.jar`.

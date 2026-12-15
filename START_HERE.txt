@@ -1,0 +1,14 @@
+APEX CLIENT 0.3.0-alpha
+
+This is the Fabric project source, not a compiled JAR.
+Open this folder as a Gradle project or upload its CONTENTS to a GitHub repository root.
+The GitHub Actions workflow is at .github/workflows/build.yml.
+It builds build/libs/apex-0.3.0-alpha.jar.
+
+Minecraft: 1.21.11
+Fabric Loader: 0.18.1+
+Fabric API: 0.141.1+1.21.11
+Java: 21
+
+Join a local server using localhost / 127.0.0.1 / ::1. Press Right Shift for the Apex Client menu.
+See README.md and SECURITY_REVIEW.md before using.

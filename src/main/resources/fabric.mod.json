@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "apex",
+  "version": "${version}",
+  "name": "Apex Client",
+  "description": "A localhost-only Fabric gameplay-modification client for authorized testing of a private Paper server. No stealth, bypass, or external network client.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.apex.client.ApexClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
