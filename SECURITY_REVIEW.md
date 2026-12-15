@@ -1,7 +1,7 @@
-# Security Review — Apex Client 0.3.2-alpha
+# Security Review — Apex Client 0.4.0-alpha
 
-This release removes the client-side loopback/localhost address restriction. As a result, gameplay modules can be toggled on any connected server. Use only on servers you own or where the server owner has explicitly authorized the test.
+This is a static source review only. No compiled JAR was analyzed for this release.
 
-Static source review found no custom sockets, HTTP clients, external endpoints, process launchers, browser/credential access, string obfuscation, or hidden payloads in the client source. The mod uses Minecraft's existing server connection only.
+The inspected source uses Fabric client lifecycle, keybinding, HUD, and Minecraft entity/player APIs. The source contains no custom HTTP/TCP client, no `ProcessBuilder` or runtime process launching, no credential/browser-data access, and no background code downloader.
 
-This is not a malware certification. Review and scan the compiled JAR before use. No stealth or anti-cheat evasion features are implemented.
+This is not a proof of zero risk. Review Gradle dependencies, inspect the final JAR, and scan the artifact before installation.

@@ -3,7 +3,7 @@
   "id": "apex",
   "version": "${version}",
   "name": "Apex Client",
-  "description": "A transparent Fabric gameplay-modification client for authorized testing on servers where permission has been granted. No stealth, bypass, or external network client.",
+  "description": "A modular Fabric client with movement, combat, vehicle, and visual gameplay modules.",
   "environment": "client",
   "entrypoints": {
     "client": [

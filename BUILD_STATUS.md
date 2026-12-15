@@ -1,21 +1,19 @@
-# Apex Client 0.3.1-alpha — Build Status
+# Build Status — Apex Client 0.4.0-alpha
 
-- Project targets remain Minecraft 1.21.11, Fabric Loader 0.18.1+, Fabric API 0.141.1+1.21.11 and Java 21.
-- Updated the in-game screen with custom rounded panels, animated hue accents, interpolated hover states, ON/OFF switches and click press feedback.
-- Updated the Gradle version and GitHub Actions artifact path to `apex-0.3.1-alpha.jar`.
-- Changed GUI source passed a Java 21 syntax/type smoke compile against temporary API-shape stubs. This only checks Java syntax and local method consistency; it is not a compile against Minecraft/Fabric classes.
-- JSON, Gradle properties, workflow path and source structure were statically checked.
-- Full Gradle/Fabric compile: **not run** (Gradle is not installed in this environment).
-- In-game visual test: **not run**.
-- Module behavior / Paper 1.21.11 detection test: **not run**.
+- Minecraft: 1.21.11
+- Java target: 21
+- Fabric Loader: 0.18.1
+- Fabric API: 0.141.1+1.21.11
+- Fabric Loom: 1.14.10
 
-Use the included GitHub Actions workflow to compile the real Fabric mod. After a successful workflow, install the artifact in a separate Fabric 1.21.11 instance and inspect the menu in-game.
+## Checks performed in this environment
 
+- Java 21 compilation against temporary API stubs: passed. This checks Java syntax and internal source consistency, but is not a real Fabric/Minecraft compile.
+- `fabric.mod.json` parsing: passed.
+- Workflow YAML parsing: passed.
+- Gradle version and artifact-name consistency: passed.
+- Synthetic test UI and command references removed from active source: passed.
+- Full Gradle build: not run; Gradle is not installed in this environment.
+- In-game runtime test: not run.
 
-## 0.3.1-alpha — Minecraft 1.21.11 mouse event compatibility fix
-
-- Updated `ApexClientScreen.mouseClicked` to the 1.21.11 `MouseButtonEvent, boolean` signature.
-- Reads button and pointer coordinates from `MouseButtonEvent.button()`, `x()`, and `y()`.
-- Delegates unhandled clicks using `super.mouseClicked(event, doubleClick)`.
-- The Gradle deprecation notice was not the compilation failure; the previous method signature caused the three Java compiler errors.
-- Full Fabric/Gradle build still needs to be run by GitHub Actions.
+Run `gradle --no-daemon clean build` through the included GitHub Actions workflow. Expected remapped artifact: `build/libs/apex-0.4.0-alpha.jar`.

@@ -1,76 +1,54 @@
-# Apex Client 0.3.2-alpha
+# Apex Client 0.4.0-alpha
 
-A Fabric client-side mod for **Minecraft Java 1.21.11**. This release removes the previous localhost-only gate: gameplay modules are available whenever the player is connected to a multiplayer server.
+A Fabric client mod for Minecraft Java Edition 1.21.11, targeting Java 21.
 
-**Use these modules only on servers you own or where the server owner has explicitly authorized testing.** The client does not provide stealth, anti-cheat bypass, packet spoofing, or third-party networking features.
+## Modules included
 
-## Requirements
+### Movement
+- **Fly** — local no-gravity movement with jump/shift vertical control.
+- **Speed** — adds horizontal movement acceleration.
+- **High Jump** — increases the local jump impulse.
+- **Spider** — adds an upward impulse while pressing into a wall.
+- **NoFall** — resets the local fall-distance value. This does not guarantee the server will suppress fall damage.
+- **BoatFly** — applies local no-gravity and directional movement to a ridden boat. Server-authoritative movement may correct it.
 
-- Minecraft Java Edition 1.21.11
-- Fabric Loader 0.18.1 or newer
-- Fabric API 0.141.1+1.21.11
-- Java 21
+### Combat
+- **Reach** — raises the client-side entity-interaction range attribute to 6 blocks. The server retains its own range validation and can reject out-of-range attacks.
+- **TriggerBot** — automatically attacks a living entity currently under the crosshair, using normal client interaction calls.
 
-## Open the menu
+### Visuals
+- **ESP** — applies local glowing outlines to entities currently tracked by the client. It cannot reveal entities that have not been sent to the client.
 
-Join a server where you have permission to test and press **Right Shift**.
+### Player
+- **AutoSprint** — enables sprint while forward/backward movement is held.
 
-The menu badge shows `SERVER CONNECTED` when a world/server connection is available. Gameplay toggles are disabled while disconnected.
+## Controls and interface
 
-## Implemented gameplay modules
-
-| Module | Behavior | Important limitation |
-|---|---|---|
-| Fly | Removes local client gravity; Space rises and Shift descends. | The server remains authoritative and may correct or reject movement. |
-| Speed | Adds bounded horizontal acceleration while movement keys are pressed. | Server movement validation may correct excessive movement. |
-| High Jump | Applies a stronger upward impulse on a fresh jump press while client-side grounded. | Server physics and collision checks remain authoritative. |
-| Spider | Applies an upward impulse while the player is horizontally colliding with a wall. | Requires actual wall contact; the server may correct movement. |
-| NoFall (client-side) | Clears the local client fall-distance field. | Does not disable server-side fall tracking or guarantee fall-damage prevention. |
-| AutoSprint | Enables sprinting while forward/back movement is held. | Normal hunger, collision and server rules still apply. |
-| AutoClicker | Sends an attack attempt every two client ticks against the entity already under the normal crosshair (nominal 10 attempts/sec at 20 TPS). | Does not extend reach, select targets, or bypass attack cooldowns. |
-
-These are basic client-side gameplay modifiers, not a top-tier or stealth cheat suite. The server may reject movement or actions; no anti-cheat evasion logic is included.
-
-## APEX AC synthetic detection-test buttons
-
-The menu retains synthetic test command requests for the three checks implemented in the current APEX AC alpha:
-
-- Reach
-- AutoClicker
-- Packet Sanity
-
-These buttons send `apexac test <check>` to the current server. The server must have a compatible APEX AC build, test mode enabled, and grant the player the required permission. A client request alone cannot enable server-side test mode or override server permissions.
-
-## Not implemented in this release
-
-KillAura, MultiAura, AimAssist, Aimbot, TriggerBot, extended Reach, Hitbox, Criticals, AutoBlock, Blink, PingSpoof, FakeLag, Timer, NoClip, Phase, ElytraFly, vehicle manipulation, spear automation, and similar modules are not implemented. The UI does not pretend otherwise.
-
-The APEX AC alpha also has only a small number of implemented checks. Movement modules such as Fly, Speed, HighJump and Spider require corresponding server-side checks and false-positive validation before they can be meaningfully evaluated.
-
-## Security and privacy
-
-- No custom sockets or HTTP clients.
-- No external endpoints or downloads.
-- No `ProcessBuilder`, shell execution, or child-process launchers.
-- No browser, credential, token, or local account-file access.
-- No string obfuscation or hidden payloads.
-- No stealth or anti-cheat evasion features.
-- Uses Minecraft's existing connection only.
-
-This is a source-level security design statement, not a guarantee that any compiled software is risk-free. Review and scan the built JAR before installing it.
+- **Right Shift** opens/closes the Apex Client menu.
+- The interface has Movement, Combat, Visuals, and Player tabs.
+- Module toggles have animated hover, click, and active-state feedback.
+- A compact animated HUD lists enabled modules.
 
 ## Build
 
-The included GitHub Actions workflow builds the client with Java 21 and Gradle 9.2.1:
+Requirements: Java 21 and Gradle. The GitHub Actions workflow builds the mod and uploads `apex-0.4.0-alpha.jar` as an artifact.
+
+Local build command:
 
 ```bash
 gradle --no-daemon clean build
 ```
 
-Expected main mod output:
+The output JAR is under `build/libs/`.
 
-```text
-build/libs/apex-0.3.2-alpha.jar
-```
+## Important limitations
 
-The project has not been compiled in this environment. Use GitHub Actions to compile and produce the JAR. Do not treat this source ZIP as a ready-to-run mod.
+This is a client modification, not an anti-cheat bypass. Minecraft servers remain authoritative for movement, combat range, and entity interactions. Fly, Speed, BoatFly, and Reach can be corrected or rejected by a server. Module behavior can vary across server implementations and configurations.
+
+This release has not been compiled or runtime-tested in this environment. Build it through the included GitHub Actions workflow before installing it.
+
+## Security notes
+
+The project source does not implement custom HTTP/TCP clients, hidden process launching, credential collection, or background downloaders. It uses the normal Fabric/Minecraft client APIs. This is a source review, not a guarantee that any compiled artifact is malware-free. Review dependencies and scan downloaded artifacts before installation.
+
+See [MODULES.md](MODULES.md) for the exact implemented-module list and what remains unimplemented.

@@ -1,9 +1,12 @@
-APEX CLIENT 0.3.2-alpha
+APEX CLIENT 0.4.0-ALPHA
 
-1. Build the project with the included GitHub Actions workflow.
-2. Download the apex-client-0.3.2-alpha-1.21.11 artifact.
-3. Extract the artifact and place the main apex-0.3.2-alpha.jar in your Fabric 1.21.11 mods folder.
-4. Join a server where you have explicit permission to perform anti-cheat tests.
-5. Press Right Shift to open the menu.
+Minecraft Java 1.21.11 / Fabric / Java 21
 
-The localhost-only client lock has been removed. The server remains authoritative and can correct or reject client movement/actions. Use only on servers where testing is authorized.
+1. Upload the extracted project contents to your GitHub repository.
+2. Keep build.gradle, settings.gradle, gradle.properties, src/, and .github/ at the repository root.
+3. Commit and push to main.
+4. Open Actions and download the successful apex-client-0.4.0-alpha-1.21.11 artifact.
+5. Extract the artifact ZIP and place the mod JAR in your Fabric instance's mods folder.
+6. Press Right Shift in-game to open the menu.
+
+No full Gradle build was run in the authoring environment.

@@ -1,9 +1,9 @@
 package com.apex.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
@@ -12,15 +12,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 
-/**
- * Custom-rendered APEX Client menu. The screen deliberately uses vanilla GUI
- * rendering only: no external UI libraries, native hooks, network clients, or
- * background services are introduced by the visual layer.
- */
+/** Polished, tabbed APEX Client module interface. */
 public final class ApexClientScreen extends Screen {
-    private static final int PANEL_WIDTH = 560;
-    private static final int PANEL_HEIGHT = 410;
-    private static final int CORNER_RADIUS = 12;
+    private static final int PANEL_WIDTH = 640;
+    private static final int PANEL_HEIGHT = 450;
+    private static final int CORNER_RADIUS = 13;
 
     private final Map<String, Float> hoverAmounts = new HashMap<>();
     private final Map<String, Long> clickUntil = new HashMap<>();
@@ -30,6 +26,7 @@ public final class ApexClientScreen extends Screen {
     private int panelY;
     private int panelWidth;
     private int panelHeight;
+    private Page selectedPage = Page.MOVEMENT;
 
     public ApexClientScreen() {
         super(Component.literal("Apex Client"));
@@ -37,8 +34,8 @@ public final class ApexClientScreen extends Screen {
 
     @Override
     protected void init() {
-        panelWidth = Math.min(PANEL_WIDTH, Math.max(300, this.width - 20));
-        panelHeight = Math.min(PANEL_HEIGHT, Math.max(300, this.height - 20));
+        panelWidth = Math.min(PANEL_WIDTH, Math.max(370, this.width - 16));
+        panelHeight = Math.min(PANEL_HEIGHT, Math.max(330, this.height - 16));
         panelX = (this.width - panelWidth) / 2;
         panelY = (this.height - panelHeight) / 2;
     }
@@ -49,77 +46,21 @@ public final class ApexClientScreen extends Screen {
         Minecraft client = Minecraft.getInstance();
         boolean connected = ApexClient.canToggle(client);
         hitTargets.clear();
-        float compactScale = Math.min(1.0f, panelHeight / (float) PANEL_HEIGHT);
 
         graphics.fill(0, 0, this.width, this.height, 0xD9080D17);
         drawBackdropAccents(graphics, now);
         drawPanel(graphics, now);
-
-        int pad = Math.max(15, Math.round(22 * compactScale));
-        int contentX = panelX + pad;
-        int contentWidth = panelWidth - pad * 2;
-
-        drawHeader(graphics, mouseX, mouseY, now, connected, contentX, contentWidth);
-
-        int sectionY = panelY + Math.round(82 * compactScale);
-        graphics.drawString(this.font, Component.literal("CLIENT MODULES"), contentX, sectionY, 0xFF9EACC0);
-        graphics.drawString(this.font, Component.literal("SERVER SESSION"),
-                panelX + panelWidth - pad - this.font.width("SERVER SESSION"), sectionY, 0xFF66778F);
-
-        int gridY = panelY + Math.round(103 * compactScale);
-        int gap = Math.max(8, Math.round(12 * compactScale));
-        int colWidth = (contentWidth - gap) / 2;
-        int rowHeight = Math.max(27, Math.round(32 * compactScale));
-        int rowGap = Math.max(5, Math.round(7 * compactScale));
-
-        drawModule(graphics, mouseX, mouseY, now, connected,
-                "fly", "Fly", "Local vertical movement test", contentX, gridY,
-                colWidth, rowHeight, ApexClient::isFlyEnabled, ApexClient::toggleFly);
-        drawModule(graphics, mouseX, mouseY, now, connected,
-                "speed", "Speed", "Local movement acceleration test", contentX + colWidth + gap, gridY,
-                colWidth, rowHeight, ApexClient::isSpeedEnabled, ApexClient::toggleSpeed);
-        drawModule(graphics, mouseX, mouseY, now, connected,
-                "high-jump", "High Jump", "Local jump impulse test", contentX, gridY + rowHeight + rowGap,
-                colWidth, rowHeight, ApexClient::isHighJumpEnabled, ApexClient::toggleHighJump);
-        drawModule(graphics, mouseX, mouseY, now, connected,
-                "spider", "Spider", "Wall-contact movement test", contentX + colWidth + gap, gridY + rowHeight + rowGap,
-                colWidth, rowHeight, ApexClient::isSpiderEnabled, ApexClient::toggleSpider);
-        drawModule(graphics, mouseX, mouseY, now, connected,
-                "nofall", "NoFall", "Client fall-distance test only", contentX, gridY + 2 * (rowHeight + rowGap),
-                colWidth, rowHeight, ApexClient::isNoFallEnabled, ApexClient::toggleNoFall);
-        drawModule(graphics, mouseX, mouseY, now, connected,
-                "auto-sprint", "AutoSprint", "Automatic sprint input", contentX + colWidth + gap,
-                gridY + 2 * (rowHeight + rowGap), colWidth, rowHeight,
-                ApexClient::isAutoSprintEnabled, ApexClient::toggleAutoSprint);
-        drawModule(graphics, mouseX, mouseY, now, connected,
-                "auto-clicker", "AutoClicker", "Crosshair target only", contentX,
-                gridY + 3 * (rowHeight + rowGap), colWidth, rowHeight,
-                ApexClient::isAutoClickerEnabled, ApexClient::toggleAutoClicker);
-
-        int testsTitleY = panelY + Math.round(274 * compactScale);
-        graphics.drawString(this.font, Component.literal("APEX AC DETECTION TESTS"), contentX, testsTitleY, 0xFF9EACC0);
-        graphics.drawString(this.font, Component.literal("3 AVAILABLE"),
-                panelX + panelWidth - pad - this.font.width("3 AVAILABLE"), testsTitleY, 0xFF66778F);
-
-        int testY = panelY + Math.round(296 * compactScale);
-        int testGap = Math.max(6, Math.round(8 * compactScale));
-        int testWidth = (contentWidth - testGap * 2) / 3;
-        int testHeight = Math.max(26, Math.round(30 * compactScale));
-        drawTestButton(graphics, mouseX, mouseY, now, connected, "test-reach", "Reach", "Synthetic test",
-                contentX, testY, testWidth, testHeight, "reach");
-        drawTestButton(graphics, mouseX, mouseY, now, connected, "test-click", "AutoClicker", "Synthetic test",
-                contentX + testWidth + testGap, testY, testWidth, testHeight, "autoclicker");
-        drawTestButton(graphics, mouseX, mouseY, now, connected, "test-packet", "Packet Sanity", "Synthetic test",
-                contentX + (testWidth + testGap) * 2, testY, testWidth, testHeight, "packet-sanity");
-
-        drawFooter(graphics, contentX, contentWidth, connected, compactScale);
+        drawHeader(graphics, mouseX, mouseY, now, connected);
+        drawSidebar(graphics, mouseX, mouseY, now);
+        drawContent(graphics, mouseX, mouseY, now, connected);
+        drawFooter(graphics, connected, now);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     private void drawBackdropAccents(GuiGraphics graphics, long now) {
         int accent = accentColor(now, 0.0f);
-        int soft = withAlpha(accent, 34);
-        graphics.fill(0, 0, this.width, 2, withAlpha(accent, 105));
+        int soft = withAlpha(accent, 30);
+        graphics.fill(0, 0, this.width, 2, withAlpha(accent, 110));
         graphics.fill(0, this.height - 2, this.width, this.height, soft);
         graphics.fill(0, 0, 2, this.height, soft);
         graphics.fill(this.width - 2, 0, this.width, this.height, soft);
@@ -128,147 +69,191 @@ public final class ApexClientScreen extends Screen {
     private void drawPanel(GuiGraphics graphics, long now) {
         int accent = accentColor(now, 0.0f);
         roundedRect(graphics, panelX - 1, panelY - 1, panelWidth + 2, panelHeight + 2,
-                CORNER_RADIUS + 1, withAlpha(accent, 95));
+                CORNER_RADIUS + 1, withAlpha(accent, 105));
         roundedRect(graphics, panelX, panelY, panelWidth, panelHeight, CORNER_RADIUS, 0xFF111A29);
         roundedRect(graphics, panelX + 1, panelY + 1, panelWidth - 2, panelHeight - 2,
                 CORNER_RADIUS - 1, 0xF90B111C);
 
-        int lineY = panelY + 66;
-        for (int i = 0; i < 24; i++) {
-            float hue = (hue(now) + i / 24.0f * 0.22f) % 1.0f;
-            int color = withAlpha(hsv(hue, 0.78f, 1.0f), 160);
-            int x1 = panelX + 18 + (panelWidth - 36) * i / 24;
-            int x2 = panelX + 18 + (panelWidth - 36) * (i + 1) / 24;
+        int lineY = panelY + 69;
+        for (int i = 0; i < 32; i++) {
+            float hue = (hue(now) + i / 32.0f * 0.24f) % 1.0f;
+            int color = withAlpha(hsv(hue, 0.78f, 1.0f), 170);
+            int x1 = panelX + 18 + (panelWidth - 36) * i / 32;
+            int x2 = panelX + 18 + (panelWidth - 36) * (i + 1) / 32;
             graphics.fill(x1, lineY, Math.max(x1 + 1, x2), lineY + 2, color);
         }
     }
 
-    private void drawHeader(GuiGraphics graphics, int mouseX, int mouseY, long now, boolean connected, int contentX, int contentWidth) {
+    private void drawHeader(GuiGraphics graphics, int mouseX, int mouseY, long now, boolean connected) {
         int accent = accentColor(now, 0.0f);
-        graphics.drawString(this.font, Component.literal("APEX"), contentX, panelY + 18, 0xFFFFFFFF);
-        int apexWidth = this.font.width("APEX");
-        graphics.drawString(this.font, Component.literal("CLIENT"), contentX + apexWidth + 7,
-                panelY + 18, accent);
-        graphics.drawString(this.font, Component.literal("VISUAL GAMEPLAY TEST CLIENT"),
-                contentX, panelY + 39, 0xFF8191A8);
+        int left = panelX + 22;
+        graphics.drawString(this.font, Component.literal("APEX"), left, panelY + 20, 0xFFFFFFFF);
+        int titleWidth = this.font.width("APEX");
+        graphics.drawString(this.font, Component.literal("CLIENT"), left + titleWidth + 8,
+                panelY + 20, accent);
+        graphics.drawString(this.font, Component.literal("MODULAR GAMEPLAY CLIENT"),
+                left, panelY + 41, 0xFF8191A8);
 
         String badgeText = connected ? "SERVER CONNECTED" : "DISCONNECTED";
-        int badgeWidth = this.font.width(badgeText) + 18;
-        int badgeX = panelX + panelWidth - Math.max(15, (panelWidth - contentWidth) / 2) - badgeWidth;
-        roundedRect(graphics, badgeX, panelY + 17, badgeWidth, 22, 8,
+        int badgeWidth = this.font.width(badgeText) + 20;
+        int badgeX = panelX + panelWidth - badgeWidth - 65;
+        roundedRect(graphics, badgeX, panelY + 20, badgeWidth, 23, 8,
                 connected ? withAlpha(accent, 48) : 0x66394A60);
         graphics.drawCenteredString(this.font, Component.literal(badgeText), badgeX + badgeWidth / 2,
-                panelY + 24, connected ? accent : 0xFF9AA8BA);
+                panelY + 28, connected ? accent : 0xFF9AA8BA);
 
-        int closeX = panelX + panelWidth - 39;
-        int closeY = panelY + 43;
-        boolean closeHover = inside(mouseX, mouseY, closeX, closeY, 22, 18);
-        roundedRect(graphics, closeX, closeY, 22, 18, 6, closeHover ? 0xFF3B2734 : 0xFF1B2636);
-        graphics.drawCenteredString(this.font, Component.literal("×"), closeX + 11, closeY + 4,
+        int closeX = panelX + panelWidth - 42;
+        int closeY = panelY + 22;
+        boolean closeHover = inside(mouseX, mouseY, closeX, closeY, 23, 19);
+        roundedRect(graphics, closeX, closeY, 23, 19, 6,
+                closeHover ? 0xFF3B2734 : 0xFF1B2636);
+        graphics.drawCenteredString(this.font, Component.literal("×"), closeX + 11, closeY + 5,
                 closeHover ? 0xFFFF8FA8 : 0xFF8493A8);
-        hitTargets.add(new HitTarget("close", closeX, closeY, 22, 18, true, this::onClose));
+        hitTargets.add(new HitTarget("close", closeX, closeY, 23, 19, true, this::onClose));
+    }
+
+    private void drawSidebar(GuiGraphics graphics, int mouseX, int mouseY, long now) {
+        int x = panelX + 17;
+        int y = panelY + 91;
+        int width = 122;
+        int height = 37;
+        int gap = 9;
+        roundedRect(graphics, x - 4, y - 8, width + 8, panelHeight - 112, 10, 0x55202D40);
+        graphics.drawString(this.font, Component.literal("CATEGORIES"), x + 5, y - 1, 0xFF71839B);
+        y += 23;
+
+        for (Page page : Page.values()) {
+            boolean active = selectedPage == page;
+            boolean hovered = inside(mouseX, mouseY, x, y, width, height);
+            float hover = animateHover("tab-" + page.name(), hovered);
+            int accent = accentColor(now, hover * 0.16f);
+            int fill = active ? 0xFF26364C : mix(0xFF172335, 0xFF2A3B52, hover * 0.7f);
+            roundedRect(graphics, x, y, width, height, 8, fill);
+            if (active) roundedRect(graphics, x + 1, y + 5, 3, height - 10, 2, accent);
+            graphics.drawString(this.font, Component.literal(page.label), x + 12, y + 7,
+                    active ? 0xFFFFFFFF : 0xFFB3C0D1);
+            graphics.drawString(this.font, Component.literal(page.subtitle), x + 12, y + 21,
+                    0xFF8191A8);
+            hitTargets.add(new HitTarget("tab-" + page.name(), x, y, width, height, true,
+                    () -> selectedPage = page));
+            y += height + gap;
+        }
+
+        int hintY = panelY + panelHeight - 59;
+        graphics.drawString(this.font, Component.literal("RIGHT SHIFT"), x + 6, hintY, 0xFF6E819B);
+        graphics.drawString(this.font, Component.literal("TOGGLE MENU"), x + 6, hintY + 12, 0xFF52637A);
+    }
+
+    private void drawContent(GuiGraphics graphics, int mouseX, int mouseY, long now, boolean connected) {
+        int contentX = panelX + 158;
+        int contentWidth = panelWidth - 180;
+        int titleY = panelY + 94;
+        List<ModuleCard> modules = modulesFor(selectedPage);
+        int active = 0;
+        for (ModuleCard module : modules) if (module.enabled().getAsBoolean()) active++;
+
+        graphics.drawString(this.font, Component.literal(selectedPage.label.toUpperCase()),
+                contentX, titleY, 0xFFF0F4FA);
+        graphics.drawString(this.font, Component.literal(selectedPage.description),
+                contentX, titleY + 17, 0xFF8393A9);
+        String activeText = active + " / " + modules.size() + " ACTIVE";
+        graphics.drawString(this.font, Component.literal(activeText),
+                contentX + contentWidth - this.font.width(activeText), titleY + 1, 0xFF70839B);
+
+        int top = panelY + 143;
+        int gap = 10;
+        int cardWidth = (contentWidth - gap) / 2;
+        int cardHeight = 61;
+        int rowGap = 10;
+        for (int i = 0; i < modules.size(); i++) {
+            ModuleCard module = modules.get(i);
+            int column = i % 2;
+            int row = i / 2;
+            int x = contentX + column * (cardWidth + gap);
+            int y = top + row * (cardHeight + rowGap);
+            drawModule(graphics, mouseX, mouseY, now, connected, module,
+                    x, y, cardWidth, cardHeight);
+        }
+
+        if (!connected) {
+            int noticeY = panelY + panelHeight - 74;
+            roundedRect(graphics, contentX, noticeY, contentWidth, 25, 7, 0x663A2D22);
+            graphics.drawCenteredString(this.font, Component.literal("CONNECT TO A SERVER TO TOGGLE MODULES"),
+                    contentX + contentWidth / 2, noticeY + 9, 0xFFFFC36B);
+        }
+    }
+
+    private List<ModuleCard> modulesFor(Page page) {
+        return switch (page) {
+            case MOVEMENT -> List.of(
+                    new ModuleCard("fly", "Fly", "Vertical movement control", ApexClient::isFlyEnabled, ApexClient::toggleFly),
+                    new ModuleCard("speed", "Speed", "Increased movement acceleration", ApexClient::isSpeedEnabled, ApexClient::toggleSpeed),
+                    new ModuleCard("high-jump", "High Jump", "Increased jump impulse", ApexClient::isHighJumpEnabled, ApexClient::toggleHighJump),
+                    new ModuleCard("spider", "Spider", "Wall-contact climbing impulse", ApexClient::isSpiderEnabled, ApexClient::toggleSpider),
+                    new ModuleCard("nofall", "NoFall", "Client-side fall-distance reset", ApexClient::isNoFallEnabled, ApexClient::toggleNoFall),
+                    new ModuleCard("boat-fly", "BoatFly", "Vertical boat movement controls", ApexClient::isBoatFlyEnabled, ApexClient::toggleBoatFly)
+            );
+            case COMBAT -> List.of(
+                    new ModuleCard("reach", "Reach", "Client entity-interaction range", ApexClient::isReachEnabled, ApexClient::toggleReach),
+                    new ModuleCard("triggerbot", "TriggerBot", "Attacks crosshair targets automatically", ApexClient::isTriggerBotEnabled, ApexClient::toggleTriggerBot)
+            );
+            case VISUAL -> List.of(
+                    new ModuleCard("esp", "ESP", "Entity glow outlines", ApexClient::isEspEnabled, ApexClient::toggleEsp)
+            );
+            case PLAYER -> List.of(
+                    new ModuleCard("auto-sprint", "AutoSprint", "Automatically sprint while moving", ApexClient::isAutoSprintEnabled, ApexClient::toggleAutoSprint)
+            );
+        };
     }
 
     private void drawModule(GuiGraphics graphics, int mouseX, int mouseY, long now, boolean connected,
-                           String id, String label, String description, int x, int y, int width, int height,
-                           BooleanSupplier enabled, Runnable toggle) {
-        boolean active = enabled.getAsBoolean();
+                            ModuleCard module, int x, int y, int width, int height) {
+        boolean active = module.enabled().getAsBoolean();
         boolean hovered = inside(mouseX, mouseY, x, y, width, height);
-        float hover = animateHover(id, hovered);
-        float press = pressAmount(id, now);
-        int accent = accentColor(now, hover * 0.14f);
+        float hover = animateHover(module.id(), hovered);
+        float press = pressAmount(module.id(), now);
+        int accent = accentColor(now, hover * 0.16f);
         int drawY = y + (press > 0.0f ? 1 : 0);
 
-        drawButtonSurface(graphics, x, drawY, width, height, hover, press, accent,
-                active, connected);
+        if (hover > 0.02f || active) {
+            roundedRect(graphics, x - 1, drawY - 1, width + 2, height + 2, 10,
+                    withAlpha(accent, Math.round(22 + hover * 70 + (active ? 28 : 0))));
+        }
+        int base = connected ? 0xFF192638 : 0xFF151D29;
+        int highlight = connected ? 0xFF2A3A50 : 0xFF1D2735;
+        int fill = mix(base, highlight, Math.min(1.0f, hover * 0.8f + press * 0.15f));
+        roundedRect(graphics, x, drawY, width, height, 9, active ? mix(fill, accent, 0.14f) : fill);
+        roundedRect(graphics, x + 1, drawY + 1, width - 2, 2, 1,
+                active ? accent : withAlpha(0xFF8FA3BE, Math.round(40 + hover * 85)));
 
-        int textColor = connected ? 0xFFF0F4FA : 0xFF78869A;
-        graphics.drawString(this.font, Component.literal(label), x + 11, drawY + 5, textColor);
-        String detail = trimToWidth(description, width - 66);
-        graphics.drawString(this.font, Component.literal(detail), x + 11, drawY + height - 10, 0xFF8999AF);
+        graphics.drawString(this.font, Component.literal(module.label()), x + 11, drawY + 10,
+                connected ? 0xFFF1F5FA : 0xFF78869A);
+        graphics.drawString(this.font, Component.literal(trimToWidth(module.description(), width - 67)),
+                x + 11, drawY + 31, 0xFF8999AF);
 
         int pillWidth = 38;
-        int pillHeight = 17;
+        int pillHeight = 18;
         int pillX = x + width - pillWidth - 9;
         int pillY = drawY + (height - pillHeight) / 2;
         roundedRect(graphics, pillX, pillY, pillWidth, pillHeight, 8,
-                active ? withAlpha(accent, 190) : 0xFF273448);
-        int dotX = active ? pillX + pillWidth - 12 : pillX + 4;
-        roundedRect(graphics, dotX, pillY + 4, 9, 9, 5, 0xFFF6F8FC);
+                active ? withAlpha(accent, 205) : 0xFF273448);
+        int dotX = active ? pillX + pillWidth - 13 : pillX + 4;
+        roundedRect(graphics, dotX, pillY + 4, 10, 10, 5, 0xFFF6F8FC);
 
-        hitTargets.add(new HitTarget(id, x, y, width, height, connected, () -> {
-            if (connected) {
-                toggle.run();
-            } else {
-                showConnectionRequiredMessage();
-            }
-        }));
+        hitTargets.add(new HitTarget(module.id(), x, y, width, height, connected,
+                () -> module.toggle().run()));
     }
 
-    private void drawTestButton(GuiGraphics graphics, int mouseX, int mouseY, long now, boolean connected,
-                                String id, String label, String description, int x, int y,
-                                int width, int height, String checkId) {
-        boolean hovered = inside(mouseX, mouseY, x, y, width, height);
-        float hover = animateHover(id, hovered);
-        float press = pressAmount(id, now);
-        int accent = accentColor(now, hover * 0.18f);
-        drawButtonSurface(graphics, x, y + (press > 0.0f ? 1 : 0), width, height,
-                hover, press, accent, false, connected);
-        graphics.drawCenteredString(this.font, Component.literal(trimToWidth(label, width - 10)),
-                x + width / 2, y + 4, connected ? 0xFFEAF1FA : 0xFF77869A);
-        graphics.drawCenteredString(this.font, Component.literal(description),
-                x + width / 2, y + height - 9, 0xFF8797AC);
-        hitTargets.add(new HitTarget(id, x, y, width, height, connected,
-                () -> sendTest(checkId)));
-    }
-
-    private void drawButtonSurface(GuiGraphics graphics, int x, int y, int width, int height,
-                                   float hover, float press, int accent, boolean active, boolean available) {
-        if (hover > 0.02f || active) {
-            roundedRect(graphics, x - 1, y - 1, width + 2, height + 2, 9,
-                    withAlpha(accent, Math.round(28 + hover * 65 + (active ? 25 : 0))));
-        }
-        int base = available ? 0xFF182436 : 0xFF151D29;
-        int highlight = available ? 0xFF26364C : 0xFF1D2735;
-        int fill = mix(base, highlight, Math.min(1.0f, hover * 0.78f + press * 0.15f));
-        roundedRect(graphics, x, y, width, height, 8, active ? mix(fill, accent, 0.17f) : fill);
-        int border = active ? accent : withAlpha(0xFF8094AF, Math.round(45 + hover * 85));
-        roundedRect(graphics, x, y, width, 2, 1, border);
-        if (!available) {
-            graphics.fill(x + 8, y + height - 3, x + width - 8, y + height - 2, 0x554E6078);
-        }
-    }
-
-    private void drawFooter(GuiGraphics graphics, int contentX, int contentWidth,
-                            boolean connected, float compactScale) {
-        int y = panelY + panelHeight - Math.round(29 * compactScale);
+    private void drawFooter(GuiGraphics graphics, boolean connected, long now) {
+        int y = panelY + panelHeight - 31;
+        int x = panelX + 22;
         int statusColor = connected ? 0xFF54D6A0 : 0xFFFFC36B;
-        roundedRect(graphics, contentX, y + 1, 7, 7, 4, statusColor);
-        String status = connected
-                ? "READY • MODULES AVAILABLE ON THIS SERVER"
-                : "CONNECT TO A SERVER TO USE MODULES";
-        graphics.drawString(this.font, Component.literal(trimToWidth(status, contentWidth - 18)),
-                contentX + 13, y, 0xFF9AA9BC);
-        String version = "APEX CLIENT 0.3.2-ALPHA";
-        graphics.drawString(this.font, Component.literal(version),
-                panelX + panelWidth - Math.max(15, (panelWidth - contentWidth) / 2) - this.font.width(version),
-                y, 0xFF64748A);
-    }
-
-    private void sendTest(String checkId) {
-        Minecraft client = Minecraft.getInstance();
-        if (client.player == null || client.getConnection() == null) return;
-        client.getConnection().sendCommand("apexac test " + checkId);
-        client.player.displayClientMessage(Component.literal(
-                "Sent APEX AC test request: " + checkId + ". The server must have test mode enabled and grant permission."), false);
-    }
-
-    private void showConnectionRequiredMessage() {
-        Minecraft client = Minecraft.getInstance();
-        if (client.player != null) {
-            client.player.displayClientMessage(Component.literal(
-                    "Connect to a server before enabling Apex Client modules."), false);
-        }
+        roundedRect(graphics, x, y + 2, 7, 7, 4, statusColor);
+        String status = connected ? "READY" : "DISCONNECTED";
+        graphics.drawString(this.font, Component.literal(status), x + 13, y, 0xFF9AA9BC);
+        String active = "" + ApexClient.activeModuleCount() + " ACTIVE";
+        graphics.drawString(this.font, Component.literal(active),
+                panelX + panelWidth - 22 - this.font.width(active), y, accentColor(now, 0.0f));
     }
 
     private float animateHover(String id, boolean hovered) {
@@ -361,26 +346,27 @@ public final class ApexClientScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        // Minecraft 1.21.11 passes a MouseButtonEvent rather than the legacy
-        // (mouseX, mouseY, button) tuple.
         if (event.button() != 0) return super.mouseClicked(event, doubleClick);
-
         double mouseX = event.x();
         double mouseY = event.y();
         for (int i = hitTargets.size() - 1; i >= 0; i--) {
             HitTarget target = hitTargets.get(i);
             if (inside(mouseX, mouseY, target.x(), target.y(), target.width(), target.height())) {
-                long now = System.currentTimeMillis();
-                clickUntil.put(target.id(), now + 170L);
-                if (target.available()) {
-                    target.action().run();
-                } else {
-                    showConnectionRequiredMessage();
-                }
+                clickUntil.put(target.id(), System.currentTimeMillis() + 170L);
+                if (target.available()) target.action().run();
+                else showConnectionRequiredMessage();
                 return true;
             }
         }
         return super.mouseClicked(event, doubleClick);
+    }
+
+    private void showConnectionRequiredMessage() {
+        Minecraft client = Minecraft.getInstance();
+        if (client.player != null) {
+            client.player.displayClientMessage(Component.literal(
+                    "Connect to a server before enabling Apex Client modules."), false);
+        }
     }
 
     @Override
@@ -395,6 +381,31 @@ public final class ApexClientScreen extends Screen {
     public boolean isPauseScreen() {
         return false;
     }
+
+    private enum Page {
+        MOVEMENT("Movement", "Flight, speed and vehicle movement"),
+        COMBAT("Combat", "Target interaction modules"),
+        VISUAL("Visuals", "Entity highlighting and overlays"),
+        PLAYER("Player", "Movement quality-of-life modules");
+
+        private final String label;
+        private final String description;
+        private final String subtitle;
+
+        Page(String label, String description) {
+            this.label = label;
+            this.description = description;
+            this.subtitle = switch (this) {
+                case MOVEMENT -> "MOVEMENT";
+                case COMBAT -> "COMBAT";
+                case VISUAL -> "RENDER";
+                case PLAYER -> "UTILITY";
+            };
+        }
+    }
+
+    private record ModuleCard(String id, String label, String description,
+                              BooleanSupplier enabled, Runnable toggle) { }
 
     private record HitTarget(String id, int x, int y, int width, int height,
                              boolean available, Runnable action) { }
