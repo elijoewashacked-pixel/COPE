@@ -34,7 +34,7 @@ jobs:
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: apex-client-0.3.0-alpha-1.21.11
-          path: build/libs/apex-0.3.0-alpha.jar
+          name: apex-client-0.3.1-alpha-1.21.11
+          path: build/libs/apex-0.3.1-alpha.jar
           if-no-files-found: error
           retention-days: 14
