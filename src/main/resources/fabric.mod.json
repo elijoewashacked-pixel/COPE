@@ -3,7 +3,7 @@
   "id": "apex",
   "version": "${version}",
   "name": "Apex Client",
-  "description": "A localhost-only Fabric gameplay-modification client for authorized testing of a private Paper server. No stealth, bypass, or external network client.",
+  "description": "A transparent Fabric gameplay-modification client for authorized testing on servers where permission has been granted. No stealth, bypass, or external network client.",
   "environment": "client",
   "entrypoints": {
     "client": [

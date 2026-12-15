@@ -14,12 +14,11 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
 
-import java.util.Locale;
 
 /**
- * APEX Client is a localhost-only gameplay-modification client for testing a private
- * Paper server. It deliberately does not contain stealth, anti-cheat bypass, or
- * third-party network code.
+ * APEX Client provides transparent gameplay-modification modules for authorized
+ * testing on servers where the operator has granted permission. It deliberately
+ * does not contain stealth, anti-cheat bypass, or third-party network code.
  */
 public final class ApexClient implements ClientModInitializer {
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
@@ -56,27 +55,9 @@ public final class ApexClient implements ClientModInitializer {
         });
     }
 
-    /**
-     * Only permits gameplay modifiers while connected to a loopback server.
-     * This is a safety guard for this test build, not a cryptographic boundary.
-     */
-    static boolean isLoopbackServer(Minecraft client) {
-        if (client.getCurrentServer() == null) return false;
-        String address = client.getCurrentServer().ip;
-        if (address == null) return false;
-        String host = address.trim().toLowerCase(Locale.ROOT);
-        if (host.startsWith("[")) {
-            int end = host.indexOf(']');
-            if (end > 0) host = host.substring(1, end);
-        } else if (host.indexOf(':') >= 0 && host.indexOf(':') == host.lastIndexOf(':')) {
-            host = host.substring(0, host.indexOf(':'));
-        }
-        return host.equals("localhost") || host.equals("127.0.0.1")
-                || host.equals("::1") || host.equals("0:0:0:0:0:0:0:1");
-    }
-
+    /** Modules are available whenever the player is connected to a server. */
     static boolean canToggle(Minecraft client) {
-        return client.player != null && client.getConnection() != null && isLoopbackServer(client);
+        return client.player != null && client.getConnection() != null;
     }
 
     static boolean isFlyEnabled() { return flyEnabled; }
@@ -101,13 +82,6 @@ public final class ApexClient implements ClientModInitializer {
             restoreGravity();
             disableAll();
             jumpWasDown = false;
-            return;
-        }
-
-        if (!isLoopbackServer(client)) {
-            restoreGravity();
-            disableAll();
-            jumpWasDown = client.options.keyJump.isDown();
             return;
         }
 
@@ -181,7 +155,7 @@ public final class ApexClient implements ClientModInitializer {
         }
 
         // AutoClicker: repeatedly attacks only the entity already under the normal crosshair.
-        // It does not expand reach, select targets, or run outside loopback servers.
+        // It does not expand reach or select targets. Use only on servers where testing is authorized.
         if (autoClickerEnabled) {
             autoClickTicks++;
             if (autoClickTicks >= 2) { // 10 attempts per second at 20 client ticks/second

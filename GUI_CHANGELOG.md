@@ -1,4 +1,4 @@
-# Apex Client 0.3.0-alpha — GUI update
+# Apex Client 0.3.1-alpha — GUI update
 
 ## Visual changes
 
@@ -15,5 +15,5 @@
 
 - UI is custom-rendered; no external UI framework was added.
 - No network, file, process-launch, or credential-handling code was added.
-- Existing localhost checks remain in `ApexClient` and test-command callbacks.
+- Version 0.3.2-alpha removes the localhost-only check; module controls require an active server connection.
 - The GUI is not an in-game screenshot or a verified runtime capture; confirm the final appearance in Minecraft after building the JAR.

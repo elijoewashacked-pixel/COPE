@@ -47,7 +47,7 @@ public final class ApexClientScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         long now = System.currentTimeMillis();
         Minecraft client = Minecraft.getInstance();
-        boolean localSession = ApexClient.canToggle(client);
+        boolean connected = ApexClient.canToggle(client);
         hitTargets.clear();
         float compactScale = Math.min(1.0f, panelHeight / (float) PANEL_HEIGHT);
 
@@ -59,12 +59,12 @@ public final class ApexClientScreen extends Screen {
         int contentX = panelX + pad;
         int contentWidth = panelWidth - pad * 2;
 
-        drawHeader(graphics, mouseX, mouseY, now, localSession, contentX, contentWidth);
+        drawHeader(graphics, mouseX, mouseY, now, connected, contentX, contentWidth);
 
         int sectionY = panelY + Math.round(82 * compactScale);
         graphics.drawString(this.font, Component.literal("CLIENT MODULES"), contentX, sectionY, 0xFF9EACC0);
-        graphics.drawString(this.font, Component.literal("LOCAL TEST SESSION"),
-                panelX + panelWidth - pad - this.font.width("LOCAL TEST SESSION"), sectionY, 0xFF66778F);
+        graphics.drawString(this.font, Component.literal("SERVER SESSION"),
+                panelX + panelWidth - pad - this.font.width("SERVER SESSION"), sectionY, 0xFF66778F);
 
         int gridY = panelY + Math.round(103 * compactScale);
         int gap = Math.max(8, Math.round(12 * compactScale));
@@ -72,26 +72,26 @@ public final class ApexClientScreen extends Screen {
         int rowHeight = Math.max(27, Math.round(32 * compactScale));
         int rowGap = Math.max(5, Math.round(7 * compactScale));
 
-        drawModule(graphics, mouseX, mouseY, now, localSession,
+        drawModule(graphics, mouseX, mouseY, now, connected,
                 "fly", "Fly", "Local vertical movement test", contentX, gridY,
                 colWidth, rowHeight, ApexClient::isFlyEnabled, ApexClient::toggleFly);
-        drawModule(graphics, mouseX, mouseY, now, localSession,
+        drawModule(graphics, mouseX, mouseY, now, connected,
                 "speed", "Speed", "Local movement acceleration test", contentX + colWidth + gap, gridY,
                 colWidth, rowHeight, ApexClient::isSpeedEnabled, ApexClient::toggleSpeed);
-        drawModule(graphics, mouseX, mouseY, now, localSession,
+        drawModule(graphics, mouseX, mouseY, now, connected,
                 "high-jump", "High Jump", "Local jump impulse test", contentX, gridY + rowHeight + rowGap,
                 colWidth, rowHeight, ApexClient::isHighJumpEnabled, ApexClient::toggleHighJump);
-        drawModule(graphics, mouseX, mouseY, now, localSession,
+        drawModule(graphics, mouseX, mouseY, now, connected,
                 "spider", "Spider", "Wall-contact movement test", contentX + colWidth + gap, gridY + rowHeight + rowGap,
                 colWidth, rowHeight, ApexClient::isSpiderEnabled, ApexClient::toggleSpider);
-        drawModule(graphics, mouseX, mouseY, now, localSession,
+        drawModule(graphics, mouseX, mouseY, now, connected,
                 "nofall", "NoFall", "Client fall-distance test only", contentX, gridY + 2 * (rowHeight + rowGap),
                 colWidth, rowHeight, ApexClient::isNoFallEnabled, ApexClient::toggleNoFall);
-        drawModule(graphics, mouseX, mouseY, now, localSession,
+        drawModule(graphics, mouseX, mouseY, now, connected,
                 "auto-sprint", "AutoSprint", "Automatic sprint input", contentX + colWidth + gap,
                 gridY + 2 * (rowHeight + rowGap), colWidth, rowHeight,
                 ApexClient::isAutoSprintEnabled, ApexClient::toggleAutoSprint);
-        drawModule(graphics, mouseX, mouseY, now, localSession,
+        drawModule(graphics, mouseX, mouseY, now, connected,
                 "auto-clicker", "AutoClicker", "Crosshair target only", contentX,
                 gridY + 3 * (rowHeight + rowGap), colWidth, rowHeight,
                 ApexClient::isAutoClickerEnabled, ApexClient::toggleAutoClicker);
@@ -105,14 +105,14 @@ public final class ApexClientScreen extends Screen {
         int testGap = Math.max(6, Math.round(8 * compactScale));
         int testWidth = (contentWidth - testGap * 2) / 3;
         int testHeight = Math.max(26, Math.round(30 * compactScale));
-        drawTestButton(graphics, mouseX, mouseY, now, localSession, "test-reach", "Reach", "Synthetic test",
+        drawTestButton(graphics, mouseX, mouseY, now, connected, "test-reach", "Reach", "Synthetic test",
                 contentX, testY, testWidth, testHeight, "reach");
-        drawTestButton(graphics, mouseX, mouseY, now, localSession, "test-click", "AutoClicker", "Synthetic test",
+        drawTestButton(graphics, mouseX, mouseY, now, connected, "test-click", "AutoClicker", "Synthetic test",
                 contentX + testWidth + testGap, testY, testWidth, testHeight, "autoclicker");
-        drawTestButton(graphics, mouseX, mouseY, now, localSession, "test-packet", "Packet Sanity", "Synthetic test",
+        drawTestButton(graphics, mouseX, mouseY, now, connected, "test-packet", "Packet Sanity", "Synthetic test",
                 contentX + (testWidth + testGap) * 2, testY, testWidth, testHeight, "packet-sanity");
 
-        drawFooter(graphics, contentX, contentWidth, localSession, compactScale);
+        drawFooter(graphics, contentX, contentWidth, connected, compactScale);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
@@ -143,7 +143,7 @@ public final class ApexClientScreen extends Screen {
         }
     }
 
-    private void drawHeader(GuiGraphics graphics, int mouseX, int mouseY, long now, boolean localSession, int contentX, int contentWidth) {
+    private void drawHeader(GuiGraphics graphics, int mouseX, int mouseY, long now, boolean connected, int contentX, int contentWidth) {
         int accent = accentColor(now, 0.0f);
         graphics.drawString(this.font, Component.literal("APEX"), contentX, panelY + 18, 0xFFFFFFFF);
         int apexWidth = this.font.width("APEX");
@@ -152,13 +152,13 @@ public final class ApexClientScreen extends Screen {
         graphics.drawString(this.font, Component.literal("VISUAL GAMEPLAY TEST CLIENT"),
                 contentX, panelY + 39, 0xFF8191A8);
 
-        String badgeText = localSession ? "LOCAL SESSION" : "LOCKED • LOCALHOST ONLY";
+        String badgeText = connected ? "SERVER CONNECTED" : "DISCONNECTED";
         int badgeWidth = this.font.width(badgeText) + 18;
         int badgeX = panelX + panelWidth - Math.max(15, (panelWidth - contentWidth) / 2) - badgeWidth;
         roundedRect(graphics, badgeX, panelY + 17, badgeWidth, 22, 8,
-                localSession ? withAlpha(accent, 48) : 0x66394A60);
+                connected ? withAlpha(accent, 48) : 0x66394A60);
         graphics.drawCenteredString(this.font, Component.literal(badgeText), badgeX + badgeWidth / 2,
-                panelY + 24, localSession ? accent : 0xFF9AA8BA);
+                panelY + 24, connected ? accent : 0xFF9AA8BA);
 
         int closeX = panelX + panelWidth - 39;
         int closeY = panelY + 43;
@@ -169,7 +169,7 @@ public final class ApexClientScreen extends Screen {
         hitTargets.add(new HitTarget("close", closeX, closeY, 22, 18, true, this::onClose));
     }
 
-    private void drawModule(GuiGraphics graphics, int mouseX, int mouseY, long now, boolean localSession,
+    private void drawModule(GuiGraphics graphics, int mouseX, int mouseY, long now, boolean connected,
                            String id, String label, String description, int x, int y, int width, int height,
                            BooleanSupplier enabled, Runnable toggle) {
         boolean active = enabled.getAsBoolean();
@@ -180,9 +180,9 @@ public final class ApexClientScreen extends Screen {
         int drawY = y + (press > 0.0f ? 1 : 0);
 
         drawButtonSurface(graphics, x, drawY, width, height, hover, press, accent,
-                active, localSession);
+                active, connected);
 
-        int textColor = localSession ? 0xFFF0F4FA : 0xFF78869A;
+        int textColor = connected ? 0xFFF0F4FA : 0xFF78869A;
         graphics.drawString(this.font, Component.literal(label), x + 11, drawY + 5, textColor);
         String detail = trimToWidth(description, width - 66);
         graphics.drawString(this.font, Component.literal(detail), x + 11, drawY + height - 10, 0xFF8999AF);
@@ -196,13 +196,16 @@ public final class ApexClientScreen extends Screen {
         int dotX = active ? pillX + pillWidth - 12 : pillX + 4;
         roundedRect(graphics, dotX, pillY + 4, 9, 9, 5, 0xFFF6F8FC);
 
-        hitTargets.add(new HitTarget(id, x, y, width, height, localSession, () -> {
-            toggle.run();
-            if (!localSession) showLocalOnlyMessage();
+        hitTargets.add(new HitTarget(id, x, y, width, height, connected, () -> {
+            if (connected) {
+                toggle.run();
+            } else {
+                showConnectionRequiredMessage();
+            }
         }));
     }
 
-    private void drawTestButton(GuiGraphics graphics, int mouseX, int mouseY, long now, boolean localSession,
+    private void drawTestButton(GuiGraphics graphics, int mouseX, int mouseY, long now, boolean connected,
                                 String id, String label, String description, int x, int y,
                                 int width, int height, String checkId) {
         boolean hovered = inside(mouseX, mouseY, x, y, width, height);
@@ -210,12 +213,12 @@ public final class ApexClientScreen extends Screen {
         float press = pressAmount(id, now);
         int accent = accentColor(now, hover * 0.18f);
         drawButtonSurface(graphics, x, y + (press > 0.0f ? 1 : 0), width, height,
-                hover, press, accent, false, localSession);
+                hover, press, accent, false, connected);
         graphics.drawCenteredString(this.font, Component.literal(trimToWidth(label, width - 10)),
-                x + width / 2, y + 4, localSession ? 0xFFEAF1FA : 0xFF77869A);
+                x + width / 2, y + 4, connected ? 0xFFEAF1FA : 0xFF77869A);
         graphics.drawCenteredString(this.font, Component.literal(description),
                 x + width / 2, y + height - 9, 0xFF8797AC);
-        hitTargets.add(new HitTarget(id, x, y, width, height, localSession,
+        hitTargets.add(new HitTarget(id, x, y, width, height, connected,
                 () -> sendTest(checkId)));
     }
 
@@ -237,16 +240,16 @@ public final class ApexClientScreen extends Screen {
     }
 
     private void drawFooter(GuiGraphics graphics, int contentX, int contentWidth,
-                            boolean localSession, float compactScale) {
+                            boolean connected, float compactScale) {
         int y = panelY + panelHeight - Math.round(29 * compactScale);
-        int statusColor = localSession ? 0xFF54D6A0 : 0xFFFFC36B;
+        int statusColor = connected ? 0xFF54D6A0 : 0xFFFFC36B;
         roundedRect(graphics, contentX, y + 1, 7, 7, 4, statusColor);
-        String status = localSession
-                ? "READY • GAMEPLAY MODULES AVAILABLE ON LOCALHOST"
-                : "CONNECT TO YOUR OWN LOCAL SERVER TO UNLOCK MODULES";
+        String status = connected
+                ? "READY • MODULES AVAILABLE ON THIS SERVER"
+                : "CONNECT TO A SERVER TO USE MODULES";
         graphics.drawString(this.font, Component.literal(trimToWidth(status, contentWidth - 18)),
                 contentX + 13, y, 0xFF9AA9BC);
-        String version = "APEX CLIENT 0.3.1-ALPHA";
+        String version = "APEX CLIENT 0.3.2-ALPHA";
         graphics.drawString(this.font, Component.literal(version),
                 panelX + panelWidth - Math.max(15, (panelWidth - contentWidth) / 2) - this.font.width(version),
                 y, 0xFF64748A);
@@ -255,20 +258,16 @@ public final class ApexClientScreen extends Screen {
     private void sendTest(String checkId) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || client.getConnection() == null) return;
-        if (!ApexClient.isLoopbackServer(client)) {
-            showLocalOnlyMessage();
-            return;
-        }
         client.getConnection().sendCommand("apexac test " + checkId);
         client.player.displayClientMessage(Component.literal(
-                "Sent local synthetic APEX AC test: " + checkId), false);
+                "Sent APEX AC test request: " + checkId + ". The server must have test mode enabled and grant permission."), false);
     }
 
-    private void showLocalOnlyMessage() {
+    private void showConnectionRequiredMessage() {
         Minecraft client = Minecraft.getInstance();
         if (client.player != null) {
             client.player.displayClientMessage(Component.literal(
-                    "Apex Client modules are locked to localhost / 127.0.0.1 / ::1."), false);
+                    "Connect to a server before enabling Apex Client modules."), false);
         }
     }
 
@@ -376,7 +375,7 @@ public final class ApexClientScreen extends Screen {
                 if (target.available()) {
                     target.action().run();
                 } else {
-                    showLocalOnlyMessage();
+                    showConnectionRequiredMessage();
                 }
                 return true;
             }

@@ -1,5 +1,9 @@
-.gradle/
-build/
-run/
-*.iml
-.idea/
+APEX CLIENT 0.3.2-alpha
+
+1. Build the project with the included GitHub Actions workflow.
+2. Download the apex-client-0.3.2-alpha-1.21.11 artifact.
+3. Extract the artifact and place the main apex-0.3.2-alpha.jar in your Fabric 1.21.11 mods folder.
+4. Join a server where you have explicit permission to perform anti-cheat tests.
+5. Press Right Shift to open the menu.
+
+The localhost-only client lock has been removed. The server remains authoritative and can correct or reject client movement/actions. Use only on servers where testing is authorized.

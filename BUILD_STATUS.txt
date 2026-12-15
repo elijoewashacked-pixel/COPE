@@ -1,17 +1,13 @@
-Apex Client 0.3.0-alpha
+Apex Client 0.3.1-alpha
 
-GUI upgrade:
-- Custom dark visual-client-style menu.
-- Rounded cards and panel corners.
-- Continuously shifting accent color.
-- Smooth hover interpolation and hover color shift.
-- Click press animation.
-- Active toggle switches and localhost lock badge.
-- Existing gameplay module and synthetic APEX AC test callbacks preserved.
+Fix included:
+- Updated ApexClientScreen.mouseClicked to Minecraft 1.21.11's MouseButtonEvent, boolean signature.
+- Reads the left-button code and pointer coordinates from MouseButtonEvent.button(), x(), and y().
+- Delegates unhandled clicks using super.mouseClicked(event, doubleClick).
 
 Verification:
-- Changed GUI source passed a Java 21 syntax/type smoke compile against temporary API-shape stubs (not real Minecraft/Fabric dependencies).
-- Full Gradle/Fabric build not run; Gradle unavailable here.
-- In-game rendering not verified.
+- The changed callback signature and accessors were checked against the Minecraft 1.21.11 mappings.
+- Full Gradle/Fabric build has not been run in this environment.
+- In-game GUI interaction has not been verified.
 
-Use GitHub Actions to build `apex-0.3.0-alpha.jar`.
+Use GitHub Actions to build `apex-0.3.1-alpha.jar`.
